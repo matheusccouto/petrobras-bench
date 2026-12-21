@@ -1,0 +1,155 @@
+"""Tests for the petrobras-bench inspect-ai task."""
+
+import asyncio
+import io
+from typing import Any
+
+import pytest
+from inspect_ai.model import ChatMessageUser, ContentImage, ContentText, ModelName
+from inspect_ai.scorer import MetricProtocol, SampleScore, Score, Target
+from inspect_ai.solver import TaskState
+from PIL import Image
+
+from petrobras_bench import task as task_mod
+from petrobras_bench.task import (
+    CHOICES,
+    cebraspe_metrics,
+    cebraspe_scorer,
+    record_to_sample,
+)
+
+
+def _record(**overrides: object) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "specialty": "00-basic-knowledge",
+        "item_number": 1,
+        "section": "P1",
+        "context": "Texto base.",
+        "statement": "Afirmação teste.",
+        "images": [],
+        "answer": "C",
+        "is_cancelled": False,
+    }
+    return base | overrides
+
+
+def _sample_score(
+    value: float, *, section: str = "P1", cancelled: bool = False
+) -> SampleScore:
+    return SampleScore(
+        score=Score(value=value),
+        sample_metadata={"section": section, "is_cancelled": cancelled},
+    )
+
+
+def _state(picked: int | None, *, cancelled: bool = False) -> TaskState:
+    state = TaskState(
+        model=ModelName("mock/model"),
+        sample_id="test-001",
+        epoch=1,
+        input="item",
+        messages=[],
+        choices=CHOICES,
+        metadata={"section": "P1", "is_cancelled": cancelled},
+    )
+    if picked is not None:
+        state.choices.mark_choice(picked, correct=True)
+    return state
+
+
+def test_record_to_sample_text_and_multimodal() -> None:
+    """Map text-only items to str and image items to ContentImage parts."""
+    text_sample = record_to_sample(_record())
+    assert isinstance(text_sample.input, str)
+    assert text_sample.choices == CHOICES
+    assert text_sample.target == "A"
+    assert text_sample.id == "00-basic-knowledge-001"
+
+    img = Image.new("RGB", (4, 4), color=(255, 0, 0))
+    vis_sample = record_to_sample(
+        _record(specialty="07-data-science", item_number=51, section="P2", images=[img])
+    )
+    assert isinstance(vis_sample.input, list)
+    msg = vis_sample.input[0]
+    assert isinstance(msg, ChatMessageUser)
+    assert isinstance(msg.content, list)
+    assert isinstance(msg.content[0], ContentText)
+    assert isinstance(msg.content[1], ContentImage)
+    assert msg.content[1].image.startswith("data:image/png;base64,")
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    raw_img = {"bytes": buf.getvalue(), "path": "fig.png"}
+    dict_sample = record_to_sample(
+        _record(
+            specialty="01-administration",
+            item_number=74,
+            section="P2",
+            images=[raw_img],
+        )
+    )
+    assert isinstance(dict_sample.input, list)
+    dict_msg = dict_sample.input[0]
+    assert isinstance(dict_msg, ChatMessageUser)
+    assert isinstance(dict_msg.content, list)
+    assert isinstance(dict_msg.content[1], ContentImage)
+    assert dict_msg.content[1].image.startswith("data:image/png;base64,")
+
+
+def test_cebraspe_scorer_rules() -> None:
+    """Apply +1/-1/0 on non-cancelled items and +1 on cancelled items."""
+    scorer_fn = cebraspe_scorer()
+    cases = [
+        (_state(0), Target("A"), 1.0, "A"),
+        (_state(1), Target("A"), -1.0, "B"),
+        (_state(2), Target("A"), 0.0, "C"),
+        (_state(None), Target("A"), 0.0, "C"),
+        (_state(1, cancelled=True), Target("X"), 1.0, "B"),
+        (_state(2, cancelled=True), Target("X"), 1.0, "C"),
+    ]
+
+    async def run() -> None:
+        for state, target, expected_val, expected_ans in cases:
+            result = await scorer_fn(state, target)
+            assert result is not None
+            assert (result.as_float(), result.answer) == (expected_val, expected_ans)
+
+    asyncio.run(run())
+
+
+def test_cebraspe_metrics_rank_and_cutoffs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Compute Cebraspe scores, rank passing models, and omit rank when eliminated."""
+    fake_rankings = {"2022-02-20": {"07-data-science": {"50": 800, "80": 820, "93": 1}}}
+    monkeypatch.setattr(task_mod, "load_rankings", lambda: fake_rankings)
+    metric_fn = cebraspe_metrics("2022-02-20", "07-data-science")
+    assert isinstance(metric_fn, MetricProtocol)
+
+    passing = metric_fn(
+        [
+            *(_sample_score(1.0) for _ in range(40)),
+            *(_sample_score(1.0, section="P2") for _ in range(53)),
+            _sample_score(-1.0, section="P2"),
+            _sample_score(0.0, section="P2"),
+            _sample_score(1.0, section="P2", cancelled=True),
+        ]
+    )
+    assert isinstance(passing, dict)
+    assert passing["final_score"] == 93.0
+    assert passing["passed_cutoffs"] == 1
+    assert passing["human_total_ac"] == 1621
+    assert passing["human_rank_ac"] == 1
+    assert passing["human_percentile_ac"] == 100.0
+    assert passing["non_x_accuracy"] == pytest.approx(93 / 95)
+    assert passing["abstention_rate"] == pytest.approx(1 / 95)
+
+    eliminated = metric_fn(
+        [
+            *(_sample_score(1.0) for _ in range(9)),
+            *(_sample_score(1.0, section="P2") for _ in range(30)),
+        ]
+    )
+    assert isinstance(eliminated, dict)
+    assert eliminated["final_score"] == 39.0
+    assert eliminated["passed_cutoffs"] == 0
+    assert "human_rank_ac" not in eliminated
+    assert "human_percentile_ac" not in eliminated
