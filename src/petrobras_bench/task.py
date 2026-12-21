@@ -5,12 +5,18 @@ import functools
 import io
 import json
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NamedTuple, cast
 
 from huggingface_hub import hf_hub_download
 from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample, hf_dataset
-from inspect_ai.model import ChatMessage, ChatMessageUser, ContentImage, ContentText
+from inspect_ai.model import (
+    ChatMessage,
+    ChatMessageUser,
+    ContentImage,
+    ContentText,
+    GenerateConfig,
+)
 from inspect_ai.scorer import (
     Metric,
     SampleScore,
@@ -22,7 +28,7 @@ from inspect_ai.scorer import (
     scorer,
 )
 from inspect_ai.solver import TaskState, multiple_choice, system_message
-lazy from PIL import Image
+from PIL import Image
 
 DATASET_ID = "couto/petrobras-bench"
 BASIC_KNOWLEDGE = "00-basic-knowledge"
@@ -30,6 +36,7 @@ P1_MIN_SCORE = 10.0
 P2_MIN_SCORE = 21.0
 FINAL_MIN_SCORE = 36.0
 PERCENT_SCALE = 100.0
+DEFAULT_MAX_TOKENS = 2048
 
 CHOICES = ["Certo", "Errado", "Em branco (0 pontos, sem penalidade)"]
 TARGET_MAP = {"C": "A", "E": "B", "X": "X"}
@@ -114,48 +121,96 @@ def record_to_sample(record: dict[str, Any]) -> Sample:
     )
 
 
+class _SpecialtyResult(NamedTuple):
+    final: float
+    passed: bool
+    total_ac: int
+    rank: int | None
+    percentile: float | None
+
+
+def _score_specialty(p1: float, p2: float, hist: dict[str, int]) -> _SpecialtyResult:
+    final = p1 + p2
+    passed = p1 >= P1_MIN_SCORE and p2 >= P2_MIN_SCORE and final >= FINAL_MIN_SCORE
+    total_ac = sum(hist.values())
+    if not (passed and total_ac):
+        return _SpecialtyResult(final, passed, total_ac, None, None)
+    le_count = sum(n for s, n in hist.items() if float(s) <= final)
+    return _SpecialtyResult(
+        final,
+        passed,
+        total_ac,
+        1 + total_ac - le_count,
+        PERCENT_SCALE * le_count / total_ac,
+    )
+
+
 @metric
 def cebraspe_metrics(
     exam_date: str = "2022-02-20",
-    specialty: str = "07-data-science",
+    specialty: str | None = None,
 ) -> Metric:
     """Aggregate Cebraspe scores, cutoffs, and AC approved-candidate rank."""
 
     def compute(scores: list[SampleScore]) -> Value:
-        p1 = sum(
-            s.score.as_float()
-            for s in scores
-            if (s.sample_metadata or {}).get("section") != "P2"
-        )
-        p2 = sum(
-            s.score.as_float()
-            for s in scores
-            if (s.sample_metadata or {}).get("section") == "P2"
-        )
-        non_x = [
-            s.score.as_float()
-            for s in scores
-            if not (s.sample_metadata or {}).get("is_cancelled", False)
-        ]
-        final = p1 + p2
-        passed = p1 >= P1_MIN_SCORE and p2 >= P2_MIN_SCORE and final >= FINAL_MIN_SCORE
-        hist = load_rankings().get(exam_date, {}).get(specialty, {})
-        total_ac = sum(hist.values())
-        result: dict[str, float | int] = {
-            "final_score": final,
-            "p1_score": p1,
-            "p2_score": p2,
-            "non_x_accuracy": sum(v > 0 for v in non_x) / len(non_x) if non_x else 0.0,
-            "abstention_rate": (
-                sum(v == 0 for v in non_x) / len(non_x) if non_x else 0.0
-            ),
-            "passed_cutoffs": int(passed),
-            "human_total_ac": total_ac,
+        p1 = 0.0
+        p2_by_specialty: dict[str, float] = {}
+        non_x: list[float] = []
+        for s in scores:
+            val = s.score.as_float()
+            meta = s.sample_metadata or {}
+            if meta.get("section") == "P2":
+                spec = str(meta.get("specialty") or specialty or "")
+                p2_by_specialty[spec] = p2_by_specialty.get(spec, 0.0) + val
+            else:
+                p1 += val
+            if not meta.get("is_cancelled", False):
+                non_x.append(val)
+
+        non_x_acc = sum(v > 0 for v in non_x) / len(non_x) if non_x else 0.0
+        abstention = sum(v == 0 for v in non_x) / len(non_x) if non_x else 0.0
+        rankings = load_rankings().get(exam_date, {})
+
+        if specialty is not None:
+            p2 = p2_by_specialty.get(specialty, 0.0)
+            res = _score_specialty(p1, p2, rankings.get(specialty, {}))
+            result: dict[str, float | int] = {
+                "final_score": res.final,
+                "p1_score": p1,
+                "p2_score": p2,
+                "non_x_accuracy": non_x_acc,
+                "abstention_rate": abstention,
+                "passed_cutoffs": int(res.passed),
+                "human_total_ac": res.total_ac,
+            }
+            if res.rank is not None and res.percentile is not None:
+                result["human_rank_ac"] = res.rank
+                result["human_percentile_ac"] = res.percentile
+            return result
+
+        per_specialty = {
+            spec: _score_specialty(p1, p2, rankings.get(spec, {}))
+            for spec, p2 in sorted(p2_by_specialty.items())
         }
-        if passed and total_ac:
-            le_count = sum(n for s, n in hist.items() if float(s) <= final)
-            result["human_rank_ac"] = 1 + total_ac - le_count
-            result["human_percentile_ac"] = PERCENT_SCALE * le_count / total_ac
+        count = len(per_specialty)
+        mean_p2 = sum(p2_by_specialty.values()) / count if count else 0.0
+        passed_count = sum(r.passed for r in per_specialty.values())
+        percentiles = [
+            r.percentile for r in per_specialty.values() if r.percentile is not None
+        ]
+        result = {
+            "final_score": p1 + mean_p2,
+            "p1_score": p1,
+            "p2_score": mean_p2,
+            "non_x_accuracy": non_x_acc,
+            "abstention_rate": abstention,
+            "passed_cutoffs": passed_count,
+            "passed_rate": passed_count / count if count else 0.0,
+        }
+        if percentiles:
+            result["human_percentile_ac"] = sum(percentiles) / len(percentiles)
+        for spec, res in per_specialty.items():
+            result[f"{spec}_final_score"] = res.final
         return result
 
     return compute
@@ -183,10 +238,10 @@ def cebraspe_scorer() -> Scorer:
 
 @task
 def petrobras_bench(
-    specialty: str = "07-data-science",
+    specialty: str | None = None,
     exam_date: str = "2022-02-20",
 ) -> Task:
-    """Build the 120-item Petrobras Cebraspe task (P1 basic + P2 specialty)."""
+    """Build the Petrobras Cebraspe task (all specialties by default, or one)."""
     dataset = hf_dataset(
         path=DATASET_ID,
         name=exam_date,
@@ -197,16 +252,28 @@ def petrobras_bench(
         (
             sample
             for sample in dataset
-            if (sample.metadata or {}).get("specialty") in {BASIC_KNOWLEDGE, specialty}
+            if specialty is None
+            or (sample.metadata or {}).get("specialty") in {BASIC_KNOWLEDGE, specialty}
         ),
-        key=lambda s: int((s.metadata or {})["item_number"]),
+        key=lambda s: (
+            str((s.metadata or {})["specialty"]),
+            int((s.metadata or {})["item_number"]),
+        ),
     )
-    if not any((s.metadata or {}).get("specialty") == specialty for s in samples):
+    if specialty is not None and not any(
+        (s.metadata or {}).get("specialty") == specialty for s in samples
+    ):
         msg = f"Specialty {specialty!r} not found in {DATASET_ID} ({exam_date})"
         raise ValueError(msg)
+    dataset_name = (
+        f"{DATASET_ID}:{exam_date}"
+        if specialty is None
+        else f"{DATASET_ID}:{exam_date}:{specialty}"
+    )
     return Task(
-        dataset=MemoryDataset(samples, name=f"{DATASET_ID}:{exam_date}:{specialty}"),
+        dataset=MemoryDataset(samples, name=dataset_name),
         solver=[system_message(SYSTEM_PROMPT_PT), multiple_choice()],
         scorer=cebraspe_scorer(),
         metrics=[cebraspe_metrics(exam_date=exam_date, specialty=specialty)],
+        config=GenerateConfig(max_tokens=DEFAULT_MAX_TOKENS),
     )

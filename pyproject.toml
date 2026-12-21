@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Multimodal benchmark built from Petrobras Cebraspe exams with human candidate baselines."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.15"
+requires-python = ">=3.11"
 dependencies = [
     "datasets",
     "huggingface-hub",
@@ -31,7 +31,7 @@ minversion = "9.0"
 testpaths = ["tests"]
 
 [tool.ruff]
-target-version = "py315"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["ALL"]

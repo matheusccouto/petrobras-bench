@@ -5,6 +5,7 @@ import io
 from typing import Any
 
 import pytest
+from inspect_ai.dataset import MemoryDataset
 from inspect_ai.model import ChatMessageUser, ContentImage, ContentText, ModelName
 from inspect_ai.scorer import MetricProtocol, SampleScore, Score, Target
 from inspect_ai.solver import TaskState
@@ -13,8 +14,10 @@ from PIL import Image
 from petrobras_bench import task as task_mod
 from petrobras_bench.task import (
     CHOICES,
+    DEFAULT_MAX_TOKENS,
     cebraspe_metrics,
     cebraspe_scorer,
+    petrobras_bench,
     record_to_sample,
 )
 
@@ -34,11 +37,18 @@ def _record(**overrides: object) -> dict[str, Any]:
 
 
 def _sample_score(
-    value: float, *, section: str = "P1", cancelled: bool = False
+    value: float,
+    *,
+    section: str = "P1",
+    specialty: str | None = None,
+    cancelled: bool = False,
 ) -> SampleScore:
+    metadata: dict[str, object] = {"section": section, "is_cancelled": cancelled}
+    if specialty is not None:
+        metadata["specialty"] = specialty
     return SampleScore(
         score=Score(value=value),
-        sample_metadata={"section": section, "is_cancelled": cancelled},
+        sample_metadata=metadata,
     )
 
 
@@ -153,3 +163,107 @@ def test_cebraspe_metrics_rank_and_cutoffs(monkeypatch: pytest.MonkeyPatch) -> N
     assert eliminated["passed_cutoffs"] == 0
     assert "human_rank_ac" not in eliminated
     assert "human_percentile_ac" not in eliminated
+
+
+def test_cebraspe_metrics_all_specialties(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Aggregate shared P1 with multiple P2 specialties into overall/per-specialty."""
+    fake_rankings = {
+        "2022-02-20": {
+            "07-data-science": {"50": 800, "90": 200},
+            "16-petroleum-engineering": {"50": 500, "80": 500},
+        }
+    }
+    monkeypatch.setattr(task_mod, "load_rankings", lambda: fake_rankings)
+    metric_fn = cebraspe_metrics("2022-02-20")
+    assert isinstance(metric_fn, MetricProtocol)
+
+    scores = [
+        *(_sample_score(1.0, specialty="00-basic-knowledge") for _ in range(40)),
+        *(
+            _sample_score(1.0, section="P2", specialty="07-data-science")
+            for _ in range(50)
+        ),
+        *(
+            _sample_score(1.0, section="P2", specialty="16-petroleum-engineering")
+            for _ in range(20)
+        ),
+    ]
+    result = metric_fn(scores)
+    assert isinstance(result, dict)
+    assert result["p1_score"] == 40.0
+    assert result["p2_score"] == 35.0
+    assert result["final_score"] == 75.0
+    assert result["passed_cutoffs"] == 1
+    assert result["passed_rate"] == 0.5
+    assert result["human_percentile_ac"] == 100.0
+    assert result["07-data-science_final_score"] == 90.0
+    assert result["16-petroleum-engineering_final_score"] == 60.0
+
+    eliminated = metric_fn(
+        [
+            *(_sample_score(1.0, specialty="00-basic-knowledge") for _ in range(9)),
+            *(
+                _sample_score(1.0, section="P2", specialty="07-data-science")
+                for _ in range(40)
+            ),
+            *(
+                _sample_score(1.0, section="P2", specialty="16-petroleum-engineering")
+                for _ in range(40)
+            ),
+        ]
+    )
+    assert isinstance(eliminated, dict)
+    assert eliminated["passed_cutoffs"] == 0
+    assert eliminated["passed_rate"] == 0.0
+    assert "human_percentile_ac" not in eliminated
+
+    partial = metric_fn(
+        [
+            *(_sample_score(1.0, specialty="00-basic-knowledge") for _ in range(15)),
+            *(
+                _sample_score(1.0, section="P2", specialty="07-data-science")
+                for _ in range(25)
+            ),
+        ]
+    )
+    assert isinstance(partial, dict)
+    assert partial["passed_rate"] == 1.0
+    assert partial["07-data-science_final_score"] == 40.0
+    assert "human_rank_ac" not in partial
+
+
+def test_petrobras_bench_task_assembly(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Build all-specialties or single-specialty tasks with default max_tokens."""
+    samples = [
+        record_to_sample(
+            _record(specialty="16-petroleum-engineering", item_number=51, section="P2")
+        ),
+        record_to_sample(
+            _record(specialty="07-data-science", item_number=52, section="P2")
+        ),
+        record_to_sample(
+            _record(specialty="00-basic-knowledge", item_number=1, section="P1")
+        ),
+    ]
+    monkeypatch.setattr(
+        task_mod, "hf_dataset", lambda **_kwargs: MemoryDataset(samples)
+    )
+
+    all_task = petrobras_bench()
+    assert all_task.dataset.name == "couto/petrobras-bench:2022-02-20"
+    assert [s.id for s in all_task.dataset] == [
+        "00-basic-knowledge-001",
+        "07-data-science-052",
+        "16-petroleum-engineering-051",
+    ]
+    assert all_task.config.max_tokens == DEFAULT_MAX_TOKENS
+
+    one_task = petrobras_bench(specialty="07-data-science")
+    assert one_task.dataset.name == "couto/petrobras-bench:2022-02-20:07-data-science"
+    assert [s.id for s in one_task.dataset] == [
+        "00-basic-knowledge-001",
+        "07-data-science-052",
+    ]
+
+    with pytest.raises(ValueError, match="unknown-spec"):
+        petrobras_bench(specialty="unknown-spec")
