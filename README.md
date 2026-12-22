@@ -8,7 +8,7 @@ Each specialty exam has **120 items** (`50` shared Basic Knowledge `P1` + `70` s
 
 Evaluated at `temperature=0`, `max_tokens=2048` across all 24 specialties:
 
-| Model | Avg Score (max 120) | P1 (max 50) | Passed Cutoffs | #1 Ranks | Median Human Rank |
+| Model | Avg Score (max 120) | P1 (max 50) | Passed Cutoffs | #1 Ranks | Median Human Rank (passed) |
 | --- | ---: | ---: | :---: | :---: | ---: |
 | `google/gemma-4-31B-it` | **97.0 (80.8%)** | 42 (84%) | 24 / 24 | 21 / 24 | #1 |
 | `google/gemma-4-26B-A4B-it` | **91.5 (76.2%)** | 38 (76%) | 24 / 24 | 16 / 24 | #1 |
@@ -38,12 +38,14 @@ Each cell shows `score (#rank)` out of **120** against approved *Ampla Concorrê
 | `16-petroleum-engineering` | 1,252 | **100 (#1)** | 98 (#1) | 45* |
 | `17-processing-engineering` | 1,813 | **96 (#2)** | 90 (#3) | 64 (#515) |
 | `18-production-engineering` | 2,978 | **92 (#1)** | 90 (#1) | 67 (#188) |
-| `19-process-safety-engineering` | 171 | **104 (#1)** | 102 (#1) | 70 (#78) |
+| `19-process-safety-engineering` | 171† | **104 (#1)** | 102 (#1) | 70 (#78) |
 | `20-occupational-safety-engineering` | 2,648 | **110 (#1)** | 98 (#5) | 88 (#33) |
 | `21-naval-engineering` | 257 | **82 (#1)** | **82 (#1)** | 54 (#131) |
 | `22-geophysics-physics` | 473 | **102 (#1)** | 100 (#1) | 80 (#23) |
 | `23-geophysics-geology` | 152 | **84 (#1)** | 70 (#4) | 42* |
 | `24-geology` | 1,145 | 74 (#42) | **82 (#9)** | 66 (#162) |
+
+† For `19-process-safety-engineering`, Edital n.º 8 published only the 171 AC candidates called for *avaliação de títulos* (`final >= 64`), not all approved candidates (`final >= 36`).
 
 ## Scoring Rules
 

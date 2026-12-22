@@ -2,11 +2,20 @@
 
 import asyncio
 import io
+from pathlib import Path
 from typing import Any
 
 import pytest
+from inspect_ai import eval as inspect_eval
 from inspect_ai.dataset import MemoryDataset
-from inspect_ai.model import ChatMessageUser, ContentImage, ContentText, ModelName
+from inspect_ai.model import (
+    ChatMessageUser,
+    ContentImage,
+    ContentText,
+    ModelName,
+    ModelOutput,
+    get_model,
+)
 from inspect_ai.scorer import MetricProtocol, SampleScore, Score, Target
 from inspect_ai.solver import TaskState
 from PIL import Image
@@ -36,18 +45,23 @@ def _record(**overrides: object) -> dict[str, Any]:
     return base | overrides
 
 
+_SCORE_ANSWERS = {1.0: "A", -1.0: "B", 0.0: "C"}
+
+
 def _sample_score(
     value: float,
     *,
     section: str = "P1",
     specialty: str | None = None,
     cancelled: bool = False,
+    answer: str | None = "auto",
 ) -> SampleScore:
     metadata: dict[str, object] = {"section": section, "is_cancelled": cancelled}
     if specialty is not None:
         metadata["specialty"] = specialty
+    resolved = _SCORE_ANSWERS.get(value) if answer == "auto" else answer
     return SampleScore(
-        score=Score(value=value),
+        score=Score(value=value, answer=resolved),
         sample_metadata=metadata,
     )
 
@@ -113,9 +127,10 @@ def test_cebraspe_scorer_rules() -> None:
         (_state(0), Target("A"), 1.0, "A"),
         (_state(1), Target("A"), -1.0, "B"),
         (_state(2), Target("A"), 0.0, "C"),
-        (_state(None), Target("A"), 0.0, "C"),
+        (_state(None), Target("A"), 0.0, None),
         (_state(1, cancelled=True), Target("X"), 1.0, "B"),
         (_state(2, cancelled=True), Target("X"), 1.0, "C"),
+        (_state(None, cancelled=True), Target("X"), 1.0, None),
     ]
 
     async def run() -> None:
@@ -140,6 +155,7 @@ def test_cebraspe_metrics_rank_and_cutoffs(monkeypatch: pytest.MonkeyPatch) -> N
             *(_sample_score(1.0, section="P2") for _ in range(53)),
             _sample_score(-1.0, section="P2"),
             _sample_score(0.0, section="P2"),
+            _sample_score(0.0, section="P2", answer=None),
             _sample_score(1.0, section="P2", cancelled=True),
         ]
     )
@@ -149,8 +165,22 @@ def test_cebraspe_metrics_rank_and_cutoffs(monkeypatch: pytest.MonkeyPatch) -> N
     assert passing["human_total_ac"] == 1621
     assert passing["human_rank_ac"] == 1
     assert passing["human_percentile_ac"] == 100.0
-    assert passing["non_x_accuracy"] == pytest.approx(93 / 95)
-    assert passing["abstention_rate"] == pytest.approx(1 / 95)
+    assert passing["non_x_accuracy"] == pytest.approx(93 / 96)
+    assert passing["abstention_rate"] == pytest.approx(1 / 96)
+    assert passing["parse_error_rate"] == pytest.approx(1 / 96)
+
+    reduced = metric_fn(
+        [
+            *(_sample_score(0.5, answer=None) for _ in range(20)),
+            *(_sample_score(1.0, section="P2", answer=None) for _ in range(26)),
+        ]
+    )
+    assert isinstance(reduced, dict)
+    assert reduced["final_score"] == 36.0
+    assert reduced["passed_cutoffs"] == 1
+    assert "non_x_accuracy" not in reduced
+    assert "abstention_rate" not in reduced
+    assert "parse_error_rate" not in reduced
 
     eliminated = metric_fn(
         [
@@ -267,3 +297,48 @@ def test_petrobras_bench_task_assembly(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with pytest.raises(ValueError, match="unknown-spec"):
         petrobras_bench(specialty="unknown-spec")
+
+
+def test_end_to_end_eval_wiring(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Verify multiple_choice -> cebraspe_scorer -> cebraspe_metrics end to end."""
+    samples = [
+        record_to_sample(_record(item_number=1, answer="C")),
+        record_to_sample(_record(item_number=2, answer="C")),
+        record_to_sample(
+            _record(specialty="07-data-science", item_number=51, section="P2")
+        ),
+        record_to_sample(
+            _record(specialty="07-data-science", item_number=52, section="P2")
+        ),
+    ]
+    monkeypatch.setattr(
+        task_mod, "hf_dataset", lambda **_kwargs: MemoryDataset(samples)
+    )
+    monkeypatch.setattr(
+        task_mod,
+        "load_rankings",
+        lambda: {"2022-02-20": {"07-data-science": {"50": 10}}},
+    )
+    model = get_model(
+        "mockllm/model",
+        custom_outputs=[
+            ModelOutput.from_content(model="mockllm/model", content="ANSWER: A"),
+            ModelOutput.from_content(model="mockllm/model", content="ANSWER: B"),
+            ModelOutput.from_content(model="mockllm/model", content="ANSWER: C"),
+            ModelOutput.from_content(model="mockllm/model", content="unparsed"),
+        ],
+    )
+    logs = inspect_eval(
+        petrobras_bench(specialty="07-data-science"),
+        model=model,
+        log_dir=str(tmp_path),
+        display="none",
+    )
+    assert logs[0].results is not None
+    metrics = logs[0].results.scores[0].metrics
+    assert metrics["final_score"].value == 0.0
+    assert metrics["non_x_accuracy"].value == pytest.approx(0.25)
+    assert metrics["abstention_rate"].value == pytest.approx(0.25)
+    assert metrics["parse_error_rate"].value == pytest.approx(0.25)

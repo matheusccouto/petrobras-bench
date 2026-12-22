@@ -31,6 +31,7 @@ from inspect_ai.solver import TaskState, multiple_choice, system_message
 from PIL import Image
 
 DATASET_ID = "couto/petrobras-bench"
+DEFAULT_EXAM_DATE = "2022-02-20"
 BASIC_KNOWLEDGE = "00-basic-knowledge"
 P1_MIN_SCORE = 10.0
 P2_MIN_SCORE = 21.0
@@ -46,7 +47,9 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 SYSTEM_PROMPT_PT = (
     "Você está resolvendo uma prova oficial da Petrobras aplicada pelo Cebraspe.\n"
     "Acerto vale +1 ponto, erro vale -1 ponto e deixar em branco vale 0 ponto.\n"
-    "Escolha Em branco se não tiver confiança suficiente."
+    "Escolha Em branco se não tiver confiança suficiente.\n"
+    "Responda usando a letra da alternativa "
+    "(A para Certo, B para Errado, C para Em branco)."
 )
 
 
@@ -60,20 +63,22 @@ def load_rankings() -> dict[str, dict[str, dict[str, int]]]:
     )
 
 
+def _encode_png(image: Image.Image) -> bytes:
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
 def _image_to_data_uri(image: object) -> str | None:
     raw: bytes | None = None
     if isinstance(image, Image.Image):
-        buffer = io.BytesIO()
-        image.save(buffer, format="PNG")
-        raw = buffer.getvalue()
+        raw = _encode_png(image)
     elif isinstance(image, dict) and isinstance(data := image.get("bytes"), bytes):
         if data.startswith(PNG_SIGNATURE):
             raw = data
         else:
             with Image.open(io.BytesIO(data)) as decoded:
-                buffer = io.BytesIO()
-                decoded.save(buffer, format="PNG")
-                raw = buffer.getvalue()
+                raw = _encode_png(decoded)
     if raw is None:
         return None
     payload = base64.b64encode(raw).decode("ascii")
@@ -145,9 +150,35 @@ def _score_specialty(p1: float, p2: float, hist: dict[str, int]) -> _SpecialtyRe
     )
 
 
+def _item_rate_metrics(
+    non_x: list[tuple[float, str | None]],
+) -> dict[str, float]:
+    """Compute item-level rates when scores are unreduced single-epoch values."""
+    if not non_x:
+        return {
+            "non_x_accuracy": 0.0,
+            "abstention_rate": 0.0,
+            "parse_error_rate": 0.0,
+        }
+    # Epoch reduction (e.g. mean) averages values and clears Score.answer.
+    if any(
+        val not in (-1.0, 0.0, 1.0) or (val != 0.0 and ans is None)
+        for val, ans in non_x
+    ):
+        return {}
+    total = len(non_x)
+    return {
+        "non_x_accuracy": sum(val == 1.0 for val, _ in non_x) / total,
+        "abstention_rate": sum(val == 0.0 and ans == BLANK_LETTER for val, ans in non_x)
+        / total,
+        "parse_error_rate": sum(val == 0.0 and ans is None for val, ans in non_x)
+        / total,
+    }
+
+
 @metric
 def cebraspe_metrics(
-    exam_date: str = "2022-02-20",
+    exam_date: str = DEFAULT_EXAM_DATE,
     specialty: str | None = None,
 ) -> Metric:
     """Aggregate Cebraspe scores, cutoffs, and AC approved-candidate rank."""
@@ -155,7 +186,7 @@ def cebraspe_metrics(
     def compute(scores: list[SampleScore]) -> Value:
         p1 = 0.0
         p2_by_specialty: dict[str, float] = {}
-        non_x: list[float] = []
+        non_x: list[tuple[float, str | None]] = []
         for s in scores:
             val = s.score.as_float()
             meta = s.sample_metadata or {}
@@ -165,10 +196,9 @@ def cebraspe_metrics(
             else:
                 p1 += val
             if not meta.get("is_cancelled", False):
-                non_x.append(val)
+                non_x.append((val, s.score.answer))
 
-        non_x_acc = sum(v > 0 for v in non_x) / len(non_x) if non_x else 0.0
-        abstention = sum(v == 0 for v in non_x) / len(non_x) if non_x else 0.0
+        item_rates = _item_rate_metrics(non_x)
         rankings = load_rankings().get(exam_date, {})
 
         if specialty is not None:
@@ -178,8 +208,7 @@ def cebraspe_metrics(
                 "final_score": res.final,
                 "p1_score": p1,
                 "p2_score": p2,
-                "non_x_accuracy": non_x_acc,
-                "abstention_rate": abstention,
+                **item_rates,
                 "passed_cutoffs": int(res.passed),
                 "human_total_ac": res.total_ac,
             }
@@ -202,8 +231,7 @@ def cebraspe_metrics(
             "final_score": p1 + mean_p2,
             "p1_score": p1,
             "p2_score": mean_p2,
-            "non_x_accuracy": non_x_acc,
-            "abstention_rate": abstention,
+            **item_rates,
             "passed_cutoffs": passed_count,
             "passed_rate": passed_count / count if count else 0.0,
         }
@@ -226,10 +254,10 @@ def cebraspe_scorer() -> Scorer:
             for i, choice in enumerate(state.choices)
             if choice.correct is True
         ]
-        answer = picked[0] if len(picked) == 1 else BLANK_LETTER
+        answer = picked[0] if len(picked) == 1 else None
         if state.metadata.get("is_cancelled") or target.text == "X":
             return Score(value=1.0, answer=answer)
-        if answer == BLANK_LETTER:
+        if answer is None or answer == BLANK_LETTER:
             return Score(value=0.0, answer=answer)
         return Score(value=1.0 if answer == target.text else -1.0, answer=answer)
 
@@ -239,7 +267,7 @@ def cebraspe_scorer() -> Scorer:
 @task
 def petrobras_bench(
     specialty: str | None = None,
-    exam_date: str = "2022-02-20",
+    exam_date: str = DEFAULT_EXAM_DATE,
 ) -> Task:
     """Build the Petrobras Cebraspe task (all specialties by default, or one)."""
     dataset = hf_dataset(
