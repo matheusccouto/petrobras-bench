@@ -1,0 +1,86 @@
+name: Sync HF
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - README.md
+      - eval.yaml
+      - rankings.json
+      - data/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest-known"
+          require-checksums: true
+
+      - name: Sync repository to Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          uv run --with huggingface-hub python - <<'EOF'
+          import os
+          from pathlib import Path
+          from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download
+
+          repo_id = "couto/petrobras-bench"
+          ops: list[CommitOperationAdd] = []
+
+          hf_readme = Path(
+              hf_hub_download(repo_id, "README.md", repo_type="dataset")
+          ).read_text(encoding="utf-8")
+          _, frontmatter, _ = hf_readme.split("---\n", 2)
+          gh_body = Path("README.md").read_text(encoding="utf-8")
+          gh_body = gh_body.split("\n## Verification\n", 1)[0].rstrip() + "\n"
+          synced_readme = f"---\n{frontmatter}---\n\n{gh_body}"
+          if synced_readme != hf_readme:
+              ops.append(
+                  CommitOperationAdd(
+                      path_in_repo="README.md",
+                      path_or_fileobj=synced_readme.encode("utf-8"),
+                  )
+              )
+
+          for rel in ("eval.yaml", "rankings.json"):
+              path = Path(rel)
+              if path.is_file():
+                  ops.append(CommitOperationAdd(path_in_repo=rel, path_or_fileobj=str(path)))
+
+          data_dir = Path("data")
+          if data_dir.is_dir():
+              for path in sorted(data_dir.rglob("*")):
+                  if path.is_file():
+                      ops.append(
+                          CommitOperationAdd(
+                              path_in_repo=path.as_posix(),
+                              path_or_fileobj=str(path),
+                          )
+                      )
+
+          if not ops:
+              print("Hugging Face dataset is already up to date.")
+          else:
+              HfApi().create_commit(
+                  repo_id=repo_id,
+                  repo_type="dataset",
+                  operations=ops,
+                  commit_message=f"chore: sync from GitHub ({os.environ['GITHUB_SHA'][:7]})",
+              )
+          EOF
