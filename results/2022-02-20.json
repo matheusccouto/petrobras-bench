@@ -1,0 +1,1160 @@
+{
+  "exam_date": "2022-02-20",
+  "runs": [
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "reasoning_effort": "low",
+      "max_tokens": 16384,
+      "temperature": 0,
+      "avg_score": 103.3,
+      "avg_pct": 86.1,
+      "p1_score": 46,
+      "p1_pct": 92.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 23,
+      "median_human_rank_ac": 1,
+      "input_tokens": 584196,
+      "output_tokens": 910737,
+      "reasoning_tokens": 906605,
+      "specialties": {
+        "01-administration": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "03-analysis-maritime-transport": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 108,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "10-civil-engineering": {
+          "score": 105,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 108,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 112,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 107,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "17-processing-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "18-production-engineering": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "21-naval-engineering": {
+          "score": 89,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "22-geophysics-physics": {
+          "score": 112,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "23-geophysics-geology": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "24-geology": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        }
+      }
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "reasoning_effort": "low",
+      "max_tokens": 16384,
+      "temperature": 0,
+      "avg_score": 98.25,
+      "avg_pct": 81.9,
+      "p1_score": 42,
+      "p1_pct": 84.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 22,
+      "median_human_rank_ac": 1,
+      "mean_human_percentile_ac": 99.889,
+      "non_x_accuracy": 0.8942,
+      "abstention_rate": 0.0,
+      "parse_error_rate": 0.0037,
+      "input_tokens": 435567,
+      "output_tokens": 1866221,
+      "reasoning_tokens": 1630059,
+      "img_accuracy": 0.8927,
+      "img_count": 289,
+      "txt_accuracy": 0.8945,
+      "txt_count": 1336,
+      "specialties": {
+        "01-administration": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "03-analysis-maritime-transport": {
+          "score": 83,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 95,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "10-civil-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 105,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "17-processing-engineering": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "18-production-engineering": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 105,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "21-naval-engineering": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "22-geophysics-physics": {
+          "score": 108,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "23-geophysics-geology": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "24-geology": {
+          "score": 78,
+          "passed": true,
+          "rank_ac": 19
+        }
+      }
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "reasoning_effort": "none",
+      "max_tokens": 2048,
+      "temperature": 0,
+      "avg_score": 97.0,
+      "avg_pct": 80.8,
+      "p1_score": 42,
+      "p1_pct": 84.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 21,
+      "median_human_rank_ac": 1,
+      "specialties": {
+        "01-administration": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "03-analysis-maritime-transport": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "10-civil-engineering": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "17-processing-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "18-production-engineering": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 110,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "21-naval-engineering": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "22-geophysics-physics": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "23-geophysics-geology": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "24-geology": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 42
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen4-35B-A3B",
+      "reasoning_effort": "low",
+      "max_tokens": 16384,
+      "temperature": 0,
+      "avg_score": 93.583,
+      "avg_pct": 78.0,
+      "p1_score": 40,
+      "p1_pct": 80.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 17,
+      "median_human_rank_ac": 1,
+      "mean_human_percentile_ac": 99.842,
+      "non_x_accuracy": 0.8714,
+      "abstention_rate": 0.0068,
+      "parse_error_rate": 0.0018,
+      "input_tokens": 580829,
+      "output_tokens": 723609,
+      "reasoning_tokens": 713167,
+      "img_accuracy": 0.8789,
+      "img_count": 289,
+      "txt_accuracy": 0.8698,
+      "txt_count": 1336,
+      "specialties": {
+        "01-administration": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 93,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "03-analysis-maritime-transport": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 99,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 81,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "10-civil-engineering": {
+          "score": 88,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 99,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 104,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 85,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "17-processing-engineering": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "18-production-engineering": {
+          "score": 91,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 99,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 99,
+          "passed": true,
+          "rank_ac": 4
+        },
+        "21-naval-engineering": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "22-geophysics-physics": {
+          "score": 106,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "23-geophysics-geology": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "24-geology": {
+          "score": 76,
+          "passed": true,
+          "rank_ac": 25
+        }
+      }
+    },
+    {
+      "model": "google/gemma-4-26B-A4B-it",
+      "reasoning_effort": "none",
+      "max_tokens": 2048,
+      "temperature": 0,
+      "avg_score": 91.5,
+      "avg_pct": 76.2,
+      "p1_score": 38,
+      "p1_pct": 76.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 16,
+      "median_human_rank_ac": 1,
+      "specialties": {
+        "01-administration": {
+          "score": 86,
+          "passed": true,
+          "rank_ac": 4
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "03-analysis-maritime-transport": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 8
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 84,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "10-civil-engineering": {
+          "score": 90,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 86,
+          "passed": true,
+          "rank_ac": 11
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 95,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "17-processing-engineering": {
+          "score": 90,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "18-production-engineering": {
+          "score": 90,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 5
+        },
+        "21-naval-engineering": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "22-geophysics-physics": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "23-geophysics-geology": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 4
+        },
+        "24-geology": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 9
+        }
+      }
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "reasoning_effort": "none",
+      "max_tokens": 2048,
+      "temperature": 0,
+      "avg_score": 89.3,
+      "avg_pct": 74.4,
+      "p1_score": 38,
+      "p1_pct": 76.0,
+      "passed_cutoffs": 24,
+      "rank_1_count": 15,
+      "median_human_rank_ac": 1,
+      "input_tokens": 547857,
+      "output_tokens": 90425,
+      "reasoning_tokens": 0,
+      "specialties": {
+        "01-administration": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "03-analysis-maritime-transport": {
+          "score": 67,
+          "passed": true,
+          "rank_ac": 24
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 95,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "07-data-science": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "08-economics": {
+          "score": 77,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "09-environmental-engineering": {
+          "score": 90,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "10-civil-engineering": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 94,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 86,
+          "passed": true,
+          "rank_ac": 11
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 102,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 88,
+          "passed": true,
+          "rank_ac": 9
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 95,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "16-petroleum-engineering": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 8
+        },
+        "17-processing-engineering": {
+          "score": 78,
+          "passed": true,
+          "rank_ac": 79
+        },
+        "18-production-engineering": {
+          "score": 92,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "19-process-safety-engineering": {
+          "score": 100,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "20-occupational-safety-engineering": {
+          "score": 96,
+          "passed": true,
+          "rank_ac": 7
+        },
+        "21-naval-engineering": {
+          "score": 75,
+          "passed": true,
+          "rank_ac": 5
+        },
+        "22-geophysics-physics": {
+          "score": 98,
+          "passed": true,
+          "rank_ac": 2
+        },
+        "23-geophysics-geology": {
+          "score": 78,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "24-geology": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 9
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen4-35B-A3B",
+      "reasoning_effort": "none",
+      "max_tokens": 2048,
+      "temperature": 0,
+      "avg_score": 69.1,
+      "avg_pct": 57.6,
+      "p1_score": 30,
+      "p1_pct": 60.0,
+      "passed_cutoffs": 21,
+      "rank_1_count": 1,
+      "median_human_rank_ac": 43,
+      "input_tokens": 572191,
+      "output_tokens": 9794,
+      "reasoning_tokens": 0,
+      "specialties": {
+        "01-administration": {
+          "score": 66,
+          "passed": true,
+          "rank_ac": 172
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 58,
+          "passed": true,
+          "rank_ac": 208
+        },
+        "03-analysis-maritime-transport": {
+          "score": 48,
+          "passed": false,
+          "rank_ac": null
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 1
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 72,
+          "passed": true,
+          "rank_ac": 15
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 6
+        },
+        "07-data-science": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 63
+        },
+        "08-economics": {
+          "score": 54,
+          "passed": true,
+          "rank_ac": 66
+        },
+        "09-environmental-engineering": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 88
+        },
+        "10-civil-engineering": {
+          "score": 76,
+          "passed": true,
+          "rank_ac": 69
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 37
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 76,
+          "passed": true,
+          "rank_ac": 33
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 90,
+          "passed": true,
+          "rank_ac": 10
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 43
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 68,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "16-petroleum-engineering": {
+          "score": 44,
+          "passed": false,
+          "rank_ac": null
+        },
+        "17-processing-engineering": {
+          "score": 61,
+          "passed": true,
+          "rank_ac": 632
+        },
+        "18-production-engineering": {
+          "score": 62,
+          "passed": true,
+          "rank_ac": 400
+        },
+        "19-process-safety-engineering": {
+          "score": 82,
+          "passed": true,
+          "rank_ac": 10
+        },
+        "20-occupational-safety-engineering": {
+          "score": 76,
+          "passed": true,
+          "rank_ac": 238
+        },
+        "21-naval-engineering": {
+          "score": 66,
+          "passed": true,
+          "rank_ac": 34
+        },
+        "22-geophysics-physics": {
+          "score": 76,
+          "passed": true,
+          "rank_ac": 30
+        },
+        "23-geophysics-geology": {
+          "score": 50,
+          "passed": false,
+          "rank_ac": null
+        },
+        "24-geology": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 89
+        }
+      }
+    },
+    {
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "reasoning_effort": "none",
+      "max_tokens": 2048,
+      "temperature": 0,
+      "avg_score": 65.2,
+      "avg_pct": 54.3,
+      "p1_score": 30,
+      "p1_pct": 60.0,
+      "passed_cutoffs": 21,
+      "rank_1_count": 0,
+      "median_human_rank_ac": 86,
+      "specialties": {
+        "01-administration": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 86
+        },
+        "02-analysis-commerce-and-supply": {
+          "score": 52,
+          "passed": true,
+          "rank_ac": 379
+        },
+        "03-analysis-maritime-transport": {
+          "score": 60,
+          "passed": true,
+          "rank_ac": 46
+        },
+        "04-systems-analyst-software-engineering": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 25
+        },
+        "05-systems-analyst-infrastructure": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 10
+        },
+        "06-systems-analyst-business-processes": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 24
+        },
+        "07-data-science": {
+          "score": 72,
+          "passed": true,
+          "rank_ac": 94
+        },
+        "08-economics": {
+          "score": 42,
+          "passed": false,
+          "rank_ac": null
+        },
+        "09-environmental-engineering": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 48
+        },
+        "10-civil-engineering": {
+          "score": 66,
+          "passed": true,
+          "rank_ac": 317
+        },
+        "11-equipment-engineering-electrical": {
+          "score": 72,
+          "passed": true,
+          "rank_ac": 55
+        },
+        "12-equipment-engineering-electronics": {
+          "score": 60,
+          "passed": true,
+          "rank_ac": 270
+        },
+        "13-equipment-engineering-inspection": {
+          "score": 62,
+          "passed": true,
+          "rank_ac": 350
+        },
+        "14-equipment-engineering-mechanical": {
+          "score": 74,
+          "passed": true,
+          "rank_ac": 185
+        },
+        "15-equipment-engineering-terminals-and-pipelines": {
+          "score": 67,
+          "passed": true,
+          "rank_ac": 3
+        },
+        "16-petroleum-engineering": {
+          "score": 45,
+          "passed": false,
+          "rank_ac": null
+        },
+        "17-processing-engineering": {
+          "score": 64,
+          "passed": true,
+          "rank_ac": 515
+        },
+        "18-production-engineering": {
+          "score": 67,
+          "passed": true,
+          "rank_ac": 188
+        },
+        "19-process-safety-engineering": {
+          "score": 70,
+          "passed": true,
+          "rank_ac": 78
+        },
+        "20-occupational-safety-engineering": {
+          "score": 88,
+          "passed": true,
+          "rank_ac": 33
+        },
+        "21-naval-engineering": {
+          "score": 54,
+          "passed": true,
+          "rank_ac": 131
+        },
+        "22-geophysics-physics": {
+          "score": 80,
+          "passed": true,
+          "rank_ac": 23
+        },
+        "23-geophysics-geology": {
+          "score": 42,
+          "passed": false,
+          "rank_ac": null
+        },
+        "24-geology": {
+          "score": 66,
+          "passed": true,
+          "rank_ac": 162
+        }
+      }
+    }
+  ],
+  "error_audit_low_reasoning": {
+    "shared_misses_qwen4_and_gemma4_31b": {
+      "count": 110,
+      "by_specialty": {
+        "00-basic-knowledge": 3,
+        "01-administration": 5,
+        "02-analysis-commerce-and-supply": 5,
+        "03-analysis-maritime-transport": 8,
+        "04-systems-analyst-software-engineering": 4,
+        "05-systems-analyst-infrastructure": 5,
+        "06-systems-analyst-business-processes": 1,
+        "07-data-science": 3,
+        "08-economics": 8,
+        "09-environmental-engineering": 7,
+        "10-civil-engineering": 6,
+        "11-equipment-engineering-electrical": 3,
+        "13-equipment-engineering-inspection": 1,
+        "14-equipment-engineering-mechanical": 3,
+        "16-petroleum-engineering": 5,
+        "17-processing-engineering": 4,
+        "18-production-engineering": 8,
+        "20-occupational-safety-engineering": 1,
+        "21-naval-engineering": 7,
+        "22-geophysics-physics": 1,
+        "23-geophysics-geology": 10,
+        "24-geology": 12
+      }
+    },
+    "parse_error_ids": {
+      "Qwen/Qwen4-35B-A3B (low)": [
+        "09-environmental-engineering-074",
+        "16-petroleum-engineering-108",
+        "19-process-safety-engineering-051"
+      ],
+      "google/gemma-4-31B-it (low)": [
+        "03-analysis-maritime-transport-055",
+        "09-environmental-engineering-074",
+        "11-equipment-engineering-electrical-083",
+        "20-occupational-safety-engineering-111",
+        "24-geology-054",
+        "24-geology-071"
+      ]
+    }
+  }
+}
